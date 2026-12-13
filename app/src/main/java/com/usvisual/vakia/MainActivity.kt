@@ -1,16 +1,15 @@
+
 package com.usvisual.vakia
 
 import android.app.Activity
 import android.graphics.Color
 import android.graphics.Typeface
-import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.view.Gravity
 import android.view.View
 import android.view.WindowManager
-import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ScrollView
@@ -39,6 +38,7 @@ class MainActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
         window.statusBarColor = Color.BLACK
         window.navigationBarColor = Color.BLACK
         window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_FULLSCREEN or
@@ -71,40 +71,50 @@ class MainActivity : Activity() {
             isFillViewport = false
             overScrollMode = View.OVER_SCROLL_NEVER
             setBackgroundColor(Color.BLACK)
-            layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f)
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f
+            )
         }
+
         val pages = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setBackgroundColor(Color.BLACK)
-            setPadding(0, dp(5), 0, dp(12))
+            setPadding(0, 0, 0, dp(3))
         }
 
         val pageFiles = assets.list("pages")?.filter { it.endsWith(".jpg") }?.sorted().orEmpty()
+
         pageFiles.forEachIndexed { index, file ->
             val image = ImageView(this).apply {
                 adjustViewBounds = true
                 scaleType = ImageView.ScaleType.FIT_CENTER
                 setBackgroundColor(Color.BLACK)
-                setImageDrawable(android.graphics.drawable.Drawable.createFromStream(assets.open("pages/$file"), null))
+                setImageDrawable(
+                    android.graphics.drawable.Drawable.createFromStream(
+                        assets.open("pages/$file"), null
+                    )
+                )
                 contentDescription = "Vakıa Suresi, sayfa ${index + 1}"
+
                 layoutParams = LinearLayout.LayoutParams(
                     LinearLayout.LayoutParams.MATCH_PARENT,
                     LinearLayout.LayoutParams.WRAP_CONTENT
                 ).apply {
-                    leftMargin = dp(5)
-                    rightMargin = dp(5)
-                    bottomMargin = dp(12)
+                    leftMargin = 0
+                    rightMargin = 0
+                    bottomMargin = dp(3)
                 }
             }
             pages.addView(image)
         }
+
         scroll.addView(pages)
         root.addView(scroll)
 
         val footer = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            setPadding(dp(14), dp(7), dp(14), dp(9))
+            setPadding(dp(8), dp(5), dp(8), dp(6))
             setBackgroundColor(Color.BLACK)
             layoutParams = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
@@ -119,12 +129,11 @@ class MainActivity : Activity() {
             typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
             gravity = Gravity.CENTER
             includeFontPadding = false
-            setPadding(dp(10), dp(7), dp(10), dp(7))
-            background = outlinePill()
-            layoutParams = LinearLayout.LayoutParams(0, dp(31), 1f).apply {
-                rightMargin = dp(5)
-            }
+            setPadding(dp(4), dp(5), dp(4), dp(5))
+            background = null
+            layoutParams = LinearLayout.LayoutParams(0, dp(27), 1f)
         }
+
         countText = TextView(this).apply {
             text = "AÇILIŞ  ${prefs.getInt(KEY_COUNT, 1)}"
             textSize = 10f
@@ -132,26 +141,20 @@ class MainActivity : Activity() {
             typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
             gravity = Gravity.CENTER
             includeFontPadding = false
-            setPadding(dp(10), dp(7), dp(10), dp(7))
-            background = outlinePill()
-            layoutParams = LinearLayout.LayoutParams(0, dp(31), 1f).apply {
-                leftMargin = dp(5)
-            }
+            setPadding(dp(4), dp(5), dp(4), dp(5))
+            background = null
+            layoutParams = LinearLayout.LayoutParams(0, dp(27), 1f)
         }
+
         footer.addView(timerText)
         footer.addView(countText)
         root.addView(footer)
+
         setContentView(root)
     }
 
-    private fun outlinePill(): GradientDrawable = GradientDrawable().apply {
-        shape = GradientDrawable.RECTANGLE
-        cornerRadius = dp(9).toFloat()
-        setColor(Color.BLACK)
-        setStroke(dp(1), Color.rgb(55, 55, 55))
-    }
-
-    private fun dp(value: Int): Int = (value * resources.displayMetrics.density + 0.5f).toInt()
+    private fun dp(value: Int): Int =
+        (value * resources.displayMetrics.density + 0.5f).toInt()
 
     override fun onSaveInstanceState(outState: Bundle) {
         outState.putLong(KEY_START, sessionStartMs)
